@@ -18,8 +18,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract source
+      - name: Extract TimeEdit source
         run: unzip -q TimeEdit-Android-Phone-Build.zip -d .
+
+      - name: Align Java and Kotlin targets
+        run: |
+          sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' TimeEdit/app/build.gradle
 
       - name: Install Gradle
         run: |
