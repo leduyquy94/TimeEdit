@@ -19,14 +19,21 @@ jobs:
           java-version: '17'
 
       - name: Extract TimeEdit source
-        run: unzip -q TimeEdit-Android-Phone-Build.zip -d .
-
-      - name: Fix Java and Kotlin versions
         run: |
-          sed -i 's/VERSION_1_8/VERSION_17/g' TimeEdit/app/build.gradle
-          sed -i 's/JavaVersion.VERSION_17/JavaVersion.VERSION_17/g' TimeEdit/app/build.gradle
-          echo "Checking Gradle configuration:"
-          cat TimeEdit/app/build.gradle
+          unzip -q TimeEdit-Android-Phone-Build.zip -d .
+          ls -la TimeEdit
+          ls -la TimeEdit/app
+
+      - name: Force Java compile target to 17
+        run: |
+          cat > /tmp/java17.init.gradle <<'EOF'
+          allprojects {
+              tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+                  sourceCompatibility = '17'
+                  targetCompatibility = '17'
+              }
+          }
+          EOF
 
       - name: Install Gradle
         run: |
@@ -34,7 +41,12 @@ jobs:
           unzip -q /tmp/gradle.zip -d /tmp
 
       - name: Build TimeEdit APK
-        run: /tmp/gradle-8.9/bin/gradle -p TimeEdit --no-daemon assembleDebug
+        run: |
+          /tmp/gradle-8.9/bin/gradle \
+            -p TimeEdit \
+            --init-script /tmp/java17.init.gradle \
+            --no-daemon \
+            assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
